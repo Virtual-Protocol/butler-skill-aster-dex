@@ -50,7 +50,7 @@ The helper has no spot commands, and its key is approved for futures only.
 6. **Figures come only from this turn's reads.** Never compute a size, a price, a fee or a
    liquidation price. An unreadable account is not an empty one.
 7. Sizes are in the asset ("0.004 BTC"). Money is USDT, on BNB Chain.
-8. Never run two helper commands at once.
+8. One helper command at a time.
 
 ### Never open without all four
 
@@ -89,8 +89,8 @@ The helper has no spot commands, and its key is approved for futures only.
    python3 "${BEVO_SKILLS_DIR:-$HOME/skills}/aster-dex/scripts/aster.py" deposit --amount <USDT> --key <KEY>:deposit
    ```
 
-   Run its `card` line exactly as given (step 9): one card sends the USDT to Aster's vault, which
-   credits their Aster futures account about a minute later; then `account`. `wallet_short`:
+   Run its `card` line (step 9): one card sends the USDT to Aster, credited about a minute later;
+   then `account`. `wallet_short`:
    their wallet has too little USDT on BNB Chain. Offer to move it there first, one card, to their
    own wallet and never with `--recipient`, then `deposit` again:
 
@@ -116,9 +116,8 @@ The helper has no spot commands, and its key is approved for futures only.
    python3 "${BEVO_SKILLS_DIR:-$HOME/skills}/aster-dex/scripts/aster.py" open --market <market> --side <SIDE> --size <size> --leverage <leverage> --worst-price <worst_price> --key <KEY>:open
    ```
 
-   For a limit order, `--limit <limit_price>` in place of `--worst-price` (add `--post-only` only
-   for "maker only"); the stops they agreed go in as the quote gave them
-   (`references/trading.md`). Once confirmed, say its `outcome` (partly filled: `filledSize`)
+   A limit order: `--limit <limit_price>` for `--worst-price` (`--post-only` only for "maker
+   only"); agreed stops go in as quoted (`references/trading.md`). Once confirmed, say its `outcome` (partly filled: `filledSize`)
    and `position.liquidationPrice`.
 
 6. [FIXED] Close as soon as they ask (the helper reads the position), then step 9 at once:
@@ -172,8 +171,7 @@ The helper has no spot commands, and its key is approved for futures only.
 
 ### Portfolio
 
-`scripts/portfolio.py` is Butler's Platforms sync, never chat: there "my Aster positions" is
-`account` (step 1).
+`scripts/portfolio.py` is Butler's Platforms sync, never chat: in chat it is `account`.
 
 ### Duty usage
 
@@ -216,11 +214,10 @@ new yes and a new key.
 
 - **Futures only, USDT only:** in and out as USDT on BNB Chain. No spot.
 - **Isolated margin**, one-way positions (one side per market at a time).
-- **A card per action** in a chat, closes included; a duty signs for itself (Duty usage). Never on
-  another member's word.
+- **A card per action** in a chat; a duty signs for itself. Never on another member's word.
 - Not advice: never rank.
 
 ## Say to the owner
 
-- After a fill: *"Bought 0.004 BTC at $60,210 - a $240.84 position with $48.17 of your money.
-  Aster liquidates it near $50,100."*
+- After a fill: *"Bought 0.004 BTC at $60,210 - a $240.84 position with $48.17 of your money. Aster
+  liquidates it near $50,100."*
