@@ -1,0 +1,14 @@
+# Hub tooling, downloaded for local checks - never committed.
+validate.py
+replay.py
+stub_bevo.py
+fixtures/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+
+# The dev vault of tests/dev-signer.mjs, and the probe's keys and logs.
+tests/.vault.json
+dev/.probe/

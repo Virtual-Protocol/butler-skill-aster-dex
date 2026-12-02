@@ -1,0 +1,166 @@
+{
+  "id": "aster-trade",
+  "description": "Trade one Aster market: open now or once the price passes a level, let Aster close it at a target or stop (or after a set time), and repeat up to a set number of trades.",
+  "keywords": [
+    "buy below",
+    "buy the dip",
+    "close after",
+    "close at",
+    "entry price",
+    "long",
+    "aster",
+    "aster dex",
+    "aster futures",
+    "aster trade",
+    "asterdex",
+    "perp",
+    "perps",
+    "repeat",
+    "sell above",
+    "short",
+    "stop loss",
+    "take profit",
+    "trades"
+  ],
+  "triggers": [
+    "timer"
+  ],
+  "keys": [
+    "at:<duty>:setup:0:<wallet>:bridge:<n>",
+    "at:<duty>:setup:0:<wallet>:deposit:<n>",
+    "at:<duty>:open:<n>",
+    "at:<duty>:close:<n>"
+  ],
+  "params": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "ASTER_SCRIPTS",
+      "MARKET",
+      "SIDE",
+      "MARGIN_USD",
+      "LEVERAGE"
+    ],
+    "properties": {
+      "ASTER_SCRIPTS": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Full path of the aster-dex skill's scripts folder: what echo \"${BEVO_SKILLS_DIR:-$HOME/skills}/aster-dex/scripts\" prints in the chat that files the duty."
+      },
+      "MARKET": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Aster's market, e.g. BTC or BTCUSDT, as `markets` lists it."
+      },
+      "SIDE": {
+        "enum": [
+          "long",
+          "short"
+        ],
+        "description": "Long or short."
+      },
+      "MARGIN_USD": {
+        "type": "number",
+        "minimum": 1,
+        "description": "The owner's own dollars in the position. The position is this times LEVERAGE."
+      },
+      "LEVERAGE": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Whole-number leverage; Aster caps it per market."
+      },
+      "ENTRY": {
+        "enum": [
+          "now",
+          "below",
+          "above"
+        ],
+        "default": "now",
+        "description": "now: open at once. below: wait until the price is at or under ENTRY_PRICE (buy the dip). above: wait until it is at or over ENTRY_PRICE (a breakout). Checked on every tick."
+      },
+      "ENTRY_PRICE": {
+        "type": "number",
+        "description": "With ENTRY below or above: the price to wait for, in the market's own units.",
+        "minimum": 0.0001
+      },
+      "TAKE_PROFIT_PCT": {
+        "type": "number",
+        "minimum": 0.01,
+        "description": "Optional: Aster closes all of it once the result reaches this percent (5 for +5%), measured as PCT_OF says. Set at Aster with the open."
+      },
+      "STOP_LOSS_PCT": {
+        "type": "number",
+        "minimum": 0.01,
+        "description": "Optional: Aster closes all of it once the result falls to minus this percent. Set at Aster with the open."
+      },
+      "PCT_OF": {
+        "enum": [
+          "margin",
+          "price"
+        ],
+        "description": "margin: the result on the owner's own money (unrealised PnL over the margin). price: the price move from the entry in the position's favour. The same at 1x; at 5x a 1% price move is 5% on margin.",
+        "default": "margin"
+      },
+      "CLOSE_AFTER_HOURS": {
+        "type": "number",
+        "description": "Optional: close a trade still open after this many hours, at the market.",
+        "minimum": 0.0001
+      },
+      "MAX_TRADES": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 1,
+        "description": "How many trades in all: after each close it waits for ENTRY again, up to this many."
+      },
+      "DEPOSIT_USD": {
+        "type": "number",
+        "minimum": 1,
+        "description": "Optional: what to send into Aster, once, when the account cannot cover a trade; the shortfall plus 2% by default. The funding card is at least this."
+      }
+    }
+  },
+  "status": {
+    "starting": "Setting up Aster · next check {next}",
+    "waiting_funds": "Waiting for funds · next check {next}",
+    "depositing": "Deposit to Aster sent · next check {next}",
+    "deposit_card": "Deposit to Aster awaits your approval",
+    "crediting": "Deposit landing at Aster · check {next}",
+    "opening": "Opening {MARKET} · next check {next}",
+    "holding": "At {pct}% · stops at Aster · check {next}",
+    "closing": "Closing {MARKET} · next check {next}",
+    "unclear": "Checking with Aster · next check {next}",
+    "waiting_entry": "{MARKET} {price} · waiting {ENTRY} {ENTRY_PRICE}",
+    "retrying": "{MARKET} not opened · next try {next}",
+    "bridging": "Moving funds to BNB Chain · check {next}"
+  },
+  "notes": {
+    "main_wallet": "This duty trades your own Aster account from your main wallet",
+    "deposited": {
+      "text": "Sent ${amount} USDT to Aster · it lands in about a minute",
+      "kind": "progress"
+    },
+    "opened": {
+      "text": "Trade {trade}: opened {SIDE} {size} {MARKET} at ${price} · a ${position} position with ${margin} of your money · Aster liquidates it near ${liq}",
+      "push": "Aster position opened",
+      "kind": "progress"
+    },
+    "closed": {
+      "text": "Done after {trades} trade(s) · the last closed at ${pnl}, ${total} in all · delete this duty to bring the money home",
+      "push": "Aster trades done"
+    },
+    "closed_main": {
+      "text": "Done after {trades} trade(s) · the last closed at ${pnl}, ${total} in all · the cash stays in your Aster account",
+      "push": "Aster trades done"
+    },
+    "already_holding": "Your Aster account already holds {market} · this duty opens nothing beside a position it did not open",
+    "short": "Aster has ${available} available; a trade needs ${need} · nothing more was opened · delete this duty to bring the money home",
+    "deposit_failed": "The deposit to Aster did not go through · {why} · nothing was opened",
+    "open_failed": "Aster would not take the open · {why} · nothing was opened",
+    "needs_auto": "This duty's wallet does not sign by itself, so it cannot trade Aster · file it again with auto-execute",
+    "bad_settings": "This duty cannot run: {why}",
+    "closed_one": {
+      "text": "Trade {trade} closed · result ${pnl} after ${fee} in fees · {left} more to go",
+      "kind": "progress"
+    }
+  }
+}
