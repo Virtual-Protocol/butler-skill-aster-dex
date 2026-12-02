@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- The Platforms row shows Aster's logo: `assets/icon.png`, Aster's roundel from its media kit
+  (docs.asterdex.com/resources/media-kit), unaltered, declared as the portfolio's `icon`. The
+  Butler never installs it; the app loads it from this public repo.
 First version. Aster DEX perpetual futures, futures only (no spot):
 
 - `withdraw` takes exactly one of `--amount <USDT>` and `--all`, as outcome-xyz's `withdraw.mjs`
