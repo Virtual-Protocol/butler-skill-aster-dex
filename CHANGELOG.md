@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.1
+
+- A link install now gets every file. `SKILL.md` names `references/helper.md` and
+  `references/venue.md` as plain paths, and `helper.md` names the three scripts the helper
+  needs (`aster.py`, `aster_sign.py`, `vault.mjs`). Before this, an install from the GitHub link
+  left those five files out. The agent then fetched the scripts itself, and since they had no
+  recorded hash, the Platforms sync and a duty's close-out treated the skill as edited.
+- `tests/test_bundle.py` follows the link-install path rules and fails if any shipped reference
+  or script can't be reached from `SKILL.md`.
+
+## 0.1.0
 
 - The Platforms row shows Aster's logo: `assets/icon.png`, Aster's roundel from its media kit
   (docs.asterdex.com/resources/media-kit), unaltered, declared as the portfolio's `icon`. The
