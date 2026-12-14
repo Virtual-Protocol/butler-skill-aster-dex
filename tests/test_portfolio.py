@@ -205,11 +205,12 @@ class ToPortfolioTest(unittest.TestCase):
         self.assertEqual({k: position[k] for k in ("id", "market", "outcome", "side", "size", "unit", "entryPrice",
                                                    "markPrice", "valueUsd", "pnlUsd")},
                          {"id": "BTCUSDT", "market": "BTCUSDT", "outcome": None, "side": "short", "size": 0.003,
-                          "unit": "BTC", "entryPrice": 100000.0, "markPrice": 99200.0, "valueUsd": 297.6,
+                          "unit": "BTC", "entryPrice": 100000.0, "markPrice": 99200.0, "valueUsd": 61.92,
                           "pnlUsd": 2.4})
         self.assertEqual(position["details"], [{"label": "Leverage", "value": "5"},
                                                {"label": "Margin mode", "value": "isolated"},
                                                {"label": "Margin (USD)", "value": "59.52"},
+                                               {"label": "Size (USD)", "value": "297.6"},
                                                {"label": "Liquidation price", "value": "131800"},
                                                {"label": "Stop loss", "value": "110000"},
                                                {"label": "Take profit", "value": "90500"}])
@@ -221,14 +222,22 @@ class ToPortfolioTest(unittest.TestCase):
                          ("sl", 110000.0, 0.003, "2026-11-18T11:08:20Z"))
         self.assertEqual((target["type"], target["price"]), ("tp", 90500.0))
 
+    def test_a_position_is_worth_its_margin_and_pnl_never_its_size_or_below_zero(self):
+        losing = {**POSITION, "unRealizedProfit": "-70"}
+        self.assertEqual(portfolio.to_portfolio(WALLET, ACCOUNT, [losing], [])["positions"][0]["valueUsd"], 0)
+        account = {**ACCOUNT, "availableBalance": "40", "totalMarginBalance": "101.92"}
+        out = portfolio.to_portfolio(WALLET, account, [POSITION], [])
+        self.assertAlmostEqual(out["availableUsd"] + out["positions"][0]["valueUsd"], out["valueUsd"])
+
     def test_a_cross_long_reports_its_share_of_margin_and_no_liquidation_at_zero(self):
         long = {**POSITION, "positionAmt": "0.01", "notional": "992", "marginType": "cross", "leverage": "4",
                 "liquidationPrice": "0"}
         position = portfolio.to_portfolio(WALLET, ACCOUNT, [long], [])["positions"][0]
-        self.assertEqual((position["side"], position["valueUsd"]), ("long", 992.0))
+        self.assertEqual((position["side"], position["valueUsd"]), ("long", 250.4))
         self.assertEqual(position["details"], [{"label": "Leverage", "value": "4"},
                                                {"label": "Margin mode", "value": "cross"},
-                                               {"label": "Margin (USD)", "value": "248"}])
+                                               {"label": "Margin (USD)", "value": "248"},
+                                               {"label": "Size (USD)", "value": "992"}])
 
     def test_an_empty_account_is_zero_not_missing(self):
         out = portfolio.to_portfolio(WALLET, {"totalMarginBalance": "0", "availableBalance": "0"}, [], [])

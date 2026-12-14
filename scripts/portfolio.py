@@ -66,15 +66,16 @@ def _position(p, stops):
     side = str(p.get("positionSide") or "BOTH").upper()
     key = p["symbol"] if side == "BOTH" else f"{p['symbol']}-{side}"
     liquidation = row["liquidationPrice"]
+    notional = _num(p.get("notional"))
     details = [("Leverage", row["leverage"]), ("Margin mode", row["marginMode"]),
                ("Margin (USD)", aster._text(aster.D(row["marginUsd"]))),
+               ("Size (USD)", None if notional is None else aster._text(aster.D(abs(notional)))),
                ("Liquidation price", None if liquidation is None else aster._text(aster.D(liquidation))),
                ("Stop loss", row.get("stopLoss")), ("Take profit", row.get("takeProfit"))]
-    notional = _num(p.get("notional"))
     return {"id": str(key)[:120], "market": str(p["symbol"])[:120], "outcome": None, "side": row["side"],
             "size": abs(_num(p.get("positionAmt")) or 0), "unit": _unit(p["symbol"]),
             "entryPrice": _num(p.get("entryPrice"), 0), "markPrice": _num(p.get("markPrice"), 0),
-            "valueUsd": None if notional is None else abs(notional), "pnlUsd": _num(p.get("unRealizedProfit")),
+            "valueUsd": _num(aster._position_worth(row), 0), "pnlUsd": _num(p.get("unRealizedProfit")),
             "details": [{"label": label, "value": str(value)[:120]} for label, value in details
                         if value not in (None, "", "0")]}
 
@@ -97,8 +98,8 @@ def _order(o, held):
 def to_portfolio(wallet, account, positions, orders, as_of=None):
     """Aster's three reads as `portfolio/v1`. `valueUsd` is the futures account's equity
     (totalMarginBalance): its USDT plus the open positions' unrealised profit or loss. A
-    position's own `valueUsd` is its size in dollars, which leverage makes larger than the money
-    behind it, so it is not part of the sum."""
+    position's own `valueUsd` is the money in it (margin plus unrealised PnL), so the row's free cash
+    (`availableUsd`) and its positions add up to that equity; its size in dollars is a detail."""
     held = [p for p in positions or [] if _num(p.get("positionAmt"))]
     sizes = {p["symbol"]: abs(_num(p["positionAmt"])) for p in held}
     stops = [r for r in (aster._order_row(o) for o in orders or []) if r["type"] in aster.STOP_TYPES]

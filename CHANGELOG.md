@@ -9,6 +9,11 @@
   recorded hash, the Platforms sync and a duty's close-out treated the skill as edited.
 - `tests/test_bundle.py` follows the link-install path rules and fails if any shipped reference
   or script can't be reached from `SKILL.md`.
+- Platforms: an open position is now worth its margin plus unrealised PnL, never below zero, so
+  the row's Cash and positions add up to the account total. Before this, a position showed its
+  full size: a $6.50 position on $1.33 of margin read $6.50 under a $1.66 account. The size stays
+  as a "Size (USD)" detail. The teardown report (`venue.py`) values a position the same way; it
+  used to count margin only, without PnL.
 
 ## 0.1.0
 

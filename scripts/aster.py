@@ -754,6 +754,12 @@ def _position_row(p, stops=()):
     return row
 
 
+def _position_worth(row):
+    """What a position is worth to the owner: its margin plus unrealised PnL, never below zero.
+    Its `valueUsd` is its size, which leverage makes larger than the money in it."""
+    return max(D(row["marginUsd"]) + D(row["pnlUsd"]), Decimal(0))
+
+
 def _order_row(o):
     trigger = D(o.get("stopPrice") or 0)
     kind = o.get("type") or o.get("origType")
