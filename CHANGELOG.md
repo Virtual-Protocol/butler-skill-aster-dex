@@ -1,12 +1,24 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
+First version. Aster DEX perpetual futures, futures only (no spot):
+
+- A link install now gets every file. `SKILL.md` names `references/helper.md` and
+  `references/venue.md` as plain paths, and `helper.md` names the three scripts the helper
+  needs (`aster.py`, `aster_sign.py`, `vault.mjs`). Before this, an install from the GitHub link
+  left those five files out. The agent then fetched the scripts itself, and since they had no
+  recorded hash, the Platforms sync and a duty's close-out treated the skill as edited.
+- `tests/test_bundle.py` follows the link-install path rules and fails if any shipped reference
+  or script can't be reached from `SKILL.md`.
+- Platforms: an open position is now worth its margin plus unrealised PnL, never below zero, so
+  the row's Cash and positions add up to the account total. Before this, a position showed its
+  full size: a $6.50 position on $1.33 of margin read $6.50 under a $1.66 account. The size stays
+  as a "Size (USD)" detail. The teardown report (`venue.py`) values a position the same way; it
+  used to count margin only, without PnL.
 - The Platforms row shows Aster's logo: `assets/icon.png`, Aster's roundel from its media kit
   (docs.asterdex.com/resources/media-kit), unaltered, declared as the portfolio's `icon`. The
   Butler never installs it; the app loads it from this public repo.
-First version. Aster DEX perpetual futures, futures only (no spot):
-
 - `withdraw` takes exactly one of `--amount <USDT>` and `--all`, as outcome-xyz's `withdraw.mjs`
   does. `--all` asks for Aster's own `maxWithdrawAmount` exactly, and Aster takes its fee out of
   that. The teardown (`venue.py withdraw`) and its precheck no longer round that figure down to

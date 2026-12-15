@@ -151,12 +151,27 @@ def set_up():
         bevo.done("needs_auto")
         return False
     if status in ("deposit_failed", "short"):
-        bevo.done(status, why=got.get("why") or "", available=got.get("availableUsd"), need=got.get("needUsd"))
+        why, available, need = got.get("why") or "", got.get("availableUsd"), got.get("needUsd")
+        if status == "short":
+            bevo.done("short", why=why, available=available, need=need)
+        else:
+            bevo.done("deposit_failed", why=why, available=available, need=need)
         return False
     if status in ("depositing", "crediting") and not bevo.state.get("deposit_told") and got.get("depositUsd"):
         bevo.state["deposit_told"] = True
         bevo.notify("deposited", amount=got["depositUsd"], quiet=True)
-    bevo.status(status or "starting")
+    if status == "waiting_funds":
+        bevo.status("waiting_funds")
+    elif status == "bridging":
+        bevo.status("bridging")
+    elif status == "deposit_card":
+        bevo.status("deposit_card")
+    elif status == "depositing":
+        bevo.status("depositing")
+    elif status == "crediting":
+        bevo.status("crediting")
+    else:
+        bevo.status("starting")
     return False
 
 
@@ -296,8 +311,11 @@ def finish_trade(pos):
     bevo.log("trade %d closed: %s after %s in fees" % (done_so_far, pnl, fee))
     if done_so_far >= MAX_TRADES:
         bevo.state["finished"] = True
-        name = "closed_main" if bevo.state.get("scope") == "main" else "closed"
-        bevo.done(name, size=opened["size"], pnl=pnl, fee=fee, trades=done_so_far, total=total)
+        size = opened["size"]
+        if bevo.state.get("scope") == "main":
+            bevo.done("closed_main", size=size, pnl=pnl, fee=fee, trades=done_so_far, total=total)
+        else:
+            bevo.done("closed", size=size, pnl=pnl, fee=fee, trades=done_so_far, total=total)
         return
     bevo.notify("closed_one", trade=done_so_far, pnl=pnl, fee=fee, left=int(MAX_TRADES) - done_so_far)
     bevo.status("waiting_entry" if ENTRY != "now" else "starting")

@@ -80,7 +80,7 @@ class PrecheckTest(VenueTest):
         _, got = self.cli("precheck")
         self.assertEqual(set(got), {"venue", "readable", "reason", "freeUsd", "inTransitUsd", "positions", "orders"})
         self.assertEqual((got["readable"], got["reason"], got["freeUsd"], got["inTransitUsd"]), (True, None, 250.346, 0))
-        self.assertEqual(got["positions"], [{"key": "BTCUSDT", "title": "BTCUSDT long 0.005", "valueUsd": 100.0,
+        self.assertEqual(got["positions"], [{"key": "BTCUSDT", "title": "BTCUSDT long 0.005", "valueUsd": 110.0,
                                              "closable": True}])
         self.assertEqual(got["orders"], [{"key": "11", "title": "limit buy 0.002 BTCUSDT at 90000", "reservedUsd": None},
                                          {"key": "12", "title": "stop loss sell whole position BTCUSDT at 110000",
@@ -153,7 +153,7 @@ class WithdrawTest(VenueTest):
         self.assertEqual((withdrawal["amount"], withdrawal["fee"], withdrawal["receiver"], withdrawal["chainId"],
                           withdrawal["asset"], withdrawal["user"]),
                          ("250.456", "0.11", s.checksum(DUTY), "56", "USDT", s.checksum(DUTY)))
-        self.assertEqual(got["moved"], [{"key": "BTCUSDT", "title": "closed BTCUSDT long 0.005", "valueUsd": 100.0,
+        self.assertEqual(got["moved"], [{"key": "BTCUSDT", "title": "closed BTCUSDT long 0.005", "valueUsd": 110.0,
                                          "txHash": None},
                                         {"key": "cash", "title": venue.CASH_TITLE, "valueUsd": 250.346,
                                          "txHash": "0x" + "ab" * 32}])
@@ -172,7 +172,7 @@ class WithdrawTest(VenueTest):
         self.resting()
         _, got = self.cli("withdraw", "--cash")
         self.assertEqual([(r["key"], r["reason"], r["valueUsd"]) for r in got["kept"]],
-                         [("BTCUSDT", "position_kept", 100.0)])
+                         [("BTCUSDT", "position_kept", 110.0)])
         self.assertEqual((self.fake.posts("/fapi/v3/order"), self.fake.orders), ([], []))
         self.assertEqual(self.fake.positions, [LONG])
         self.assertEqual([r["key"] for r in got["moved"]], ["cash"])

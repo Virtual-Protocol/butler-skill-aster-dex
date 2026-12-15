@@ -12,7 +12,7 @@ Only when your owner names **Aster** (asterdex.com) and wants its **perpetual fu
 
 Run the ask's first command at once, as
 `python3 "${BEVO_SKILLS_DIR:-$HOME/skills}/aster-dex/scripts/aster.py" <command>`. Read a
-reference only when a step names it.
+reference only when a step names it (commands: `references/helper.md`, venue: `references/venue.md`).
 
 | Ask | First command |
 | --- | --- |

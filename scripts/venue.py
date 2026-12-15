@@ -60,7 +60,7 @@ def _free(account):
 
 def _title(p):
     row = aster._position_row(p)
-    return f"{row['market']} {row['side']} {row['size']}", _usd(row["marginUsd"])
+    return f"{row['market']} {row['side']} {row['size']}", _usd(aster._position_worth(row))
 
 
 def precheck(address, fetch=None):
