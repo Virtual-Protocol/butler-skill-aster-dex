@@ -19,8 +19,6 @@ First version. Aster DEX perpetual futures, futures only (no spot):
 - The Platforms row shows Aster's logo: `assets/icon.png`, Aster's roundel from its media kit
   (docs.asterdex.com/resources/media-kit), unaltered, declared as the portfolio's `icon`. The
   Butler never installs it; the app loads it from this public repo.
-
-
 - `withdraw` takes exactly one of `--amount <USDT>` and `--all`, as outcome-xyz's `withdraw.mjs`
   does. `--all` asks for Aster's own `maxWithdrawAmount` exactly, and Aster takes its fee out of
   that. The teardown (`venue.py withdraw`) and its precheck no longer round that figure down to
