@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.1
+## 0.1.0
+
+First version. Aster DEX perpetual futures, futures only (no spot):
 
 - A link install now gets every file. `SKILL.md` names `references/helper.md` and
   `references/venue.md` as plain paths, and `helper.md` names the three scripts the helper
@@ -14,13 +16,10 @@
   full size: a $6.50 position on $1.33 of margin read $6.50 under a $1.66 account. The size stays
   as a "Size (USD)" detail. The teardown report (`venue.py`) values a position the same way; it
   used to count margin only, without PnL.
-
-## 0.1.0
-
 - The Platforms row shows Aster's logo: `assets/icon.png`, Aster's roundel from its media kit
   (docs.asterdex.com/resources/media-kit), unaltered, declared as the portfolio's `icon`. The
   Butler never installs it; the app loads it from this public repo.
-First version. Aster DEX perpetual futures, futures only (no spot):
+
 
 - `withdraw` takes exactly one of `--amount <USDT>` and `--all`, as outcome-xyz's `withdraw.mjs`
   does. `--all` asks for Aster's own `maxWithdrawAmount` exactly, and Aster takes its fee out of
